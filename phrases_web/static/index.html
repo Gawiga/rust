@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f1f3ed">
+  <title>Frases guardadas</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f1f3ed;
+      --ink: #202c26;
+      --muted: #69766d;
+      --line: #d8ded5;
+      --green: #28664e;
+      --green-dark: #1e503d;
+      --coral: #d06d54;
+      --white: #fffefa;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background-color: var(--paper);
+      background-image: radial-gradient(#b7c6b8 0.7px, transparent 0.7px);
+      background-size: 22px 22px;
+      font-family: var(--sans);
+    }
+
+    button, textarea, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .topbar {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 max(24px, calc((100vw - 1040px) / 2));
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 254, 250, 0.84);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+    .brand-mark {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      place-items: center;
+      border-radius: 50%;
+      color: white;
+      background: var(--green);
+      font-family: var(--serif);
+      font-size: 20px;
+    }
+    .top-note { color: var(--muted); font-size: 13px; }
+
+    main {
+      width: min(100% - 40px, 920px);
+      margin: 0 auto;
+      padding: 62px 0 80px;
+      animation: arrive 420ms ease-out both;
+    }
+
+    .intro { margin-bottom: 34px; }
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--coral);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(36px, 5vw, 54px);
+      font-weight: 400;
+      line-height: 1.08;
+    }
+    .subtitle { margin: 12px 0 0; color: var(--muted); font-size: 15px; }
+
+    .composer {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: end;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--white);
+      box-shadow: 0 8px 24px rgba(39, 63, 48, 0.05);
+    }
+    .field-label { display: block; margin-bottom: 9px; font-size: 12px; font-weight: 700; }
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 76px;
+      resize: vertical;
+      padding: 12px 13px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      outline: none;
+      color: var(--ink);
+      background: #fff;
+      line-height: 1.5;
+    }
+    textarea:focus, .edit-input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(40, 102, 78, 0.12); }
+    .composer-footer { display: flex; justify-content: space-between; margin-top: 7px; color: var(--muted); font-size: 11px; }
+    .primary-button {
+      display: inline-flex;
+      min-height: 43px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 17px;
+      border: 0;
+      border-radius: 4px;
+      color: #fff;
+      background: var(--green);
+      font-size: 13px;
+      font-weight: 700;
+      transition: background 140ms ease, transform 140ms ease;
+    }
+    .primary-button:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .primary-button:disabled { cursor: wait; opacity: 0.65; }
+
+    .list-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 37px 0 13px;
+      padding-bottom: 11px;
+      border-bottom: 1px solid var(--line);
+    }
+    h2 { margin: 0; font-family: var(--serif); font-size: 22px; font-weight: 400; }
+    .count { color: var(--muted); font-size: 12px; }
+    .phrase-list { display: grid; gap: 10px; }
+    .phrase-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px;
+      align-items: center;
+      padding: 17px 19px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: rgba(255, 254, 250, 0.94);
+      animation: arrive 260ms ease-out both;
+    }
+    .phrase-text { margin: 0; font-family: var(--serif); font-size: 19px; line-height: 1.45; overflow-wrap: anywhere; }
+    .phrase-date { display: block; margin-top: 8px; color: var(--muted); font-size: 11px; }
+    .row-actions { display: flex; gap: 7px; }
+    .text-button {
+      min-height: 34px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      color: var(--ink);
+      background: transparent;
+      font-size: 12px;
+    }
+    .text-button:hover { border-color: var(--green); color: var(--green-dark); background: #f5f8f3; }
+    .text-button.danger:hover { border-color: #e5b9ad; color: #a74836; background: #fff6f2; }
+    .edit-input {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      outline: none;
+      color: var(--ink);
+      background: #fff;
+      font-family: var(--serif);
+      font-size: 18px;
+    }
+    .empty-state {
+      padding: 35px 20px;
+      border: 1px dashed #bdc9be;
+      border-radius: 5px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 14px;
+    }
+    .empty-state strong { display: block; margin-bottom: 6px; color: var(--ink); font-family: var(--serif); font-size: 19px; font-weight: 400; }
+    .notice { min-height: 20px; margin-top: 10px; color: #a74836; font-size: 12px; }
+
+    @keyframes arrive { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 620px) {
+      .topbar { height: 60px; padding: 0 18px; }
+      .top-note { font-size: 11px; }
+      main { width: min(100% - 32px, 920px); padding-top: 42px; }
+      .composer { grid-template-columns: 1fr; padding: 15px; }
+      .composer .primary-button { width: 100%; }
+      .phrase-row { grid-template-columns: 1fr; gap: 13px; padding: 15px; }
+      .row-actions { justify-content: flex-end; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">f</span><span>frases guardadas</span></div>
+    <span class="top-note">Seu pequeno arquivo de ideias</span>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">Caderno de frases</p>
+      <h1 id="page-title">Palavras que ficam.</h1>
+      <p class="subtitle">Guarde uma frase para encontrar de novo quando precisar.</p>
+    </section>
+
+    <form class="composer" id="phrase-form">
+      <div>
+        <label class="field-label" for="phrase-input">Nova frase</label>
+        <textarea id="phrase-input" maxlength="500" placeholder="Escreva aqui..." required></textarea>
+        <div class="composer-footer"><span>Até 500 caracteres</span><span id="character-count">0 / 500</span></div>
+      </div>
+      <button class="primary-button" type="submit"><span aria-hidden="true">+</span> Guardar frase</button>
+    </form>
+    <p class="notice" id="notice" role="status" aria-live="polite"></p>
+
+    <section aria-labelledby="list-title">
+      <div class="list-heading">
+        <h2 id="list-title">Seu arquivo</h2>
+        <span class="count" id="phrase-count">0 frases</span>
+      </div>
+      <div class="phrase-list" id="phrase-list" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script>
+    const form = document.querySelector("#phrase-form");
+    const input = document.querySelector("#phrase-input");
+    const list = document.querySelector("#phrase-list");
+    const notice = document.querySelector("#notice");
+    const count = document.querySelector("#phrase-count");
+    const characterCount = document.querySelector("#character-count");
+
+    async function request(url, options = {}) {
+      const response = await fetch(url, {
+        ...options,
+        headers: { "Content-Type": "application/json", ...options.headers }
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => ({}));
+        throw new Error(body.error || "Não foi possível concluir a operação.");
+      }
+      return response.status === 204 ? null : response.json();
+    }
+
+    function showNotice(message = "") {
+      notice.textContent = message;
+    }
+
+    function formatDate(value) {
+      const date = new Date(`${value.replace(" ", "T")}Z`);
+      return new Intl.DateTimeFormat("pt-BR", { dateStyle: "medium", timeStyle: "short" }).format(date);
+    }
+
+    function makeButton(label, className, action) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = className;
+      button.textContent = label;
+      button.addEventListener("click", action);
+      return button;
+    }
+
+    function renderPhrase(phrase) {
+      const row = document.createElement("article");
+      row.className = "phrase-row";
+
+      const copy = document.createElement("div");
+      const text = document.createElement("p");
+      text.className = "phrase-text";
+      text.textContent = phrase.content;
+      const date = document.createElement("time");
+      date.className = "phrase-date";
+      date.dateTime = phrase.created_at.replace(" ", "T") + "Z";
+      date.textContent = `Guardada em ${formatDate(phrase.created_at)}`;
+      copy.append(text, date);
+
+      const actions = document.createElement("div");
+      actions.className = "row-actions";
+      actions.append(
+        makeButton("Editar", "text-button", () => beginEdit(phrase, row)),
+        makeButton("Apagar", "text-button danger", async () => {
+          if (!confirm("Apagar esta frase?")) return;
+          try {
+            await request(`/api/phrases/${phrase.id}`, { method: "DELETE" });
+            await loadPhrases();
+            showNotice("");
+          } catch (error) {
+            showNotice(error.message);
+          }
+        })
+      );
+      row.append(copy, actions);
+      return row;
+    }
+
+    function beginEdit(phrase, row) {
+      const copy = row.firstElementChild;
+      const actions = row.lastElementChild;
+      const editor = document.createElement("input");
+      editor.className = "edit-input";
+      editor.maxLength = 500;
+      editor.value = phrase.content;
+      editor.setAttribute("aria-label", "Editar frase");
+      copy.replaceChildren(editor);
+      actions.replaceChildren(
+        makeButton("Salvar", "text-button", async () => {
+          try {
+            await request(`/api/phrases/${phrase.id}`, {
+              method: "PUT",
+              body: JSON.stringify({ content: editor.value })
+            });
+            showNotice("");
+            await loadPhrases();
+          } catch (error) {
+            showNotice(error.message);
+          }
+        }),
+        makeButton("Cancelar", "text-button", () => loadPhrases())
+      );
+      editor.focus();
+      editor.select();
+    }
+
+    async function loadPhrases() {
+      try {
+        const phrases = await request("/api/phrases");
+        count.textContent = `${phrases.length} ${phrases.length === 1 ? "frase" : "frases"}`;
+        list.replaceChildren();
+        if (phrases.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          const title = document.createElement("strong");
+          title.textContent = "Ainda não há frases por aqui.";
+          const message = document.createElement("span");
+          message.textContent = "A primeira pode ser sua.";
+          empty.append(title, message);
+          list.append(empty);
+          return;
+        }
+        list.append(...phrases.map(renderPhrase));
+      } catch (error) {
+        showNotice(error.message);
+      }
+    }
+
+    input.addEventListener("input", () => {
+      characterCount.textContent = `${input.value.length} / 500`;
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = form.querySelector("button[type='submit']");
+      button.disabled = true;
+      showNotice("");
+      try {
+        await request("/api/phrases", {
+          method: "POST",
+          body: JSON.stringify({ content: input.value })
+        });
+        input.value = "";
+        characterCount.textContent = "0 / 500";
+        await loadPhrases();
+        input.focus();
+      } catch (error) {
+        showNotice(error.message);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    loadPhrases();
+  </script>
+</body>
+</html>

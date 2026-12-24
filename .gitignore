@@ -1,0 +1,9 @@
+# Rust build output
+**/target/
+
+# Local runtime data and compiled binaries
+*.db
+/hello
+
+# Nested repository metadata
+**/.git/
